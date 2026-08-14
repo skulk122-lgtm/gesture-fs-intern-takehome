@@ -95,3 +95,29 @@ class TestAnswerGeneration:
         assert "2,500" in answer or "2500" in answer or "starter" in answer, (
             "Answer should address the pricing question"
         )
+
+
+# ────────────────────────────────
+# Error handling
+# ────────────────────────────────
+class TestErrorHandling:
+    def test_empty_question_raises(self, vector_store, llm):
+        with pytest.raises(ValueError):
+            ask_question(vector_store, llm, "")
+
+    def test_whitespace_question_raises(self, vector_store, llm):
+        with pytest.raises(ValueError):
+            ask_question(vector_store, llm, "   ")
+
+
+# ────────────────────────────────
+# Additional sanity checks
+# ────────────────────────────────
+class TestAdditional:
+    def test_sources_are_nonempty_strings(self, vector_store, llm):
+        result = ask_question(vector_store, llm, "What is your onboarding process?")
+        assert all(isinstance(s, str) and len(s.strip()) > 0 for s in result["sources"])
+
+    def test_returns_exactly_three_sources(self, vector_store, llm):
+        result = ask_question(vector_store, llm, "What services do you offer?")
+        assert len(result["sources"]) == 3
