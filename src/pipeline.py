@@ -143,7 +143,7 @@ def main() -> None:
 
     llm = get_llm()
 
-    if args.query:
+    if args.query is not None:
         if not args.query.strip():
             print("Error: --query cannot be empty.")
             return
